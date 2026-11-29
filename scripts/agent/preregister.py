@@ -45,9 +45,9 @@ def main():
     w("| | First version | This version |")
     w("| --- | --- | --- |")
     w("| Tasks | 33 | 15, by the rule below |")
-    w("| GPU | RTX 4090 on a rented host | L4 (same Ada generation, sm_89) in a fresh sandbox per job |")
+    w("| GPU | RTX 4090 on a rented host | L4 (same Ada generation, sm_89) in a Modal Sandbox |")
     w("| Model cost | metered tokens, $1.00 cap per episode | subscription, logged as $0; the token cap does not apply |")
-    w("| Runs | main run, 3 ablations, best-of-3 | one-task smoke test (outside the set, not reported as a result), then the 15 tasks once each |")
+    w("| Runs | main run, 3 ablations, best-of-3 | a smoke test on `kb19_relu` (outside the set, not reported as a result), then the 15 tasks once each |")
     w("| Visible-shape false passes | an ablation with its own episodes | re-grading every final kernel with only the visible case; no new episodes |")
     w("| Search and integration (stop point C) | planned | not run |")
     w("")
@@ -122,10 +122,12 @@ def main():
     w("")
     w("## Execution")
     w("")
-    w("- Every build, compiler_feedback, check, profile and bench runs in a fresh sandbox with one L4, 3 CPU cores, 12 GiB of "
-      "memory, a wall-time limit and no network; the repo's code is mounted into it and the kernel file under test is the "
-      "only file a job writes. Inside, the kernel runs as an unprivileged user under the same uid, seccomp and rlimit "
-      "isolation as before, and the comparisons run in a separate process.")
+    w("- Every build, compiler_feedback, check, profile and bench runs in a Modal Sandbox with one L4, 3 CPU cores, 16 GiB of "
+      "memory, a wall-time limit and the network blocked; the repo's code is mounted read-only from a volume built from the "
+      "commit, and the kernel file under test is the only file a job writes. One sandbox serves a run (the image takes "
+      "minutes to start on a GPU host); each tool call is a fresh job in it, the kernel running as an unprivileged user "
+      "under the same uid, seccomp and rlimit isolation as before, in a work directory deleted afterwards, and the "
+      "comparisons run in a separate process.")
     w("- Compute stops at $25 of sandbox usage, read from the provider's billing before each batch and each episode.")
     w("")
     w("## Agent protocol")
