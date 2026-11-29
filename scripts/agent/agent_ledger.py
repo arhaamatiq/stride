@@ -10,26 +10,47 @@ import re
 import statistics
 
 
-def _load_stages(L, root):
-    path = os.path.join(root, "reports/agent/stages.jsonl")
+def _load_stages(L, root, art, sp):
+    path = os.path.join(root, art, "stages.jsonl")
     if os.path.exists(path):
         for line in open(path):
             r = json.loads(line)
-            L.stages["agent/" + r["stage"]] = r
+            L.stages[sp + r["stage"]] = r
 
 
 def add_rows(L, root):
-    _load_stages(L, root)
-    art = "reports/agent"
+    # RTX 4090 (rented host): ids as first recorded. L4 (sandboxed): the same rows under agent.l4.
+    _stop_a(L, root, "reports/agent", "agent", "agent/", "scripts/agent/run_stop_a.sh")
+    if os.path.isdir(os.path.join(root, "reports/agent/l4")):
+        _stop_a(L, root, "reports/agent/l4", "agent.l4", "agent-l4/", "scripts/agent/run_l4_stop_a.py")
+    _add_runs(L, root)
+
+
+def _stop_a(L, root, art, P, SP, driver):
+    _load_stages(L, root, art, SP)
+
+    class _L:  # rewrites the stage names and id prefix used below
+        def add(self, stage, id_, *rest):
+            L.add(SP + stage.split("/", 1)[1], P + id_[len("agent"):], *rest)
+
+        def load(self, path):
+            return L.load(path)
+
+        missing = L.missing
+    L_ = _L()
+    _stop_a_body(L_, root, art, driver)
+
+
+def _stop_a_body(L, root, art, driver):
 
     env_path = os.path.join(root, art, "env/environment.txt")
     if os.path.exists(env_path):
         text = open(env_path).read()
-        for key, pat in (("gpu", r"^(?:NVIDIA )?(GeForce [^,]+|RTX [^,]+)"), ("driver", r"RTX 4090, ([\d.]+)"),
+        for key, pat in (("gpu", r"^(?:NVIDIA )?(GeForce [^,]+|RTX [^,]+|L4)\b"), ("driver", r"^NVIDIA [^,]+, ([\d.]+)"),
                          ("torch", r"torch (\S+)"), ("triton", r"triton (\S+)"), ("toolkit", r"release [\d.]+, V([\d.]+)")):
             m = re.search(pat, text, re.M)
             if m:
-                L.add("agent/sandbox_selftest", f"agent.env.{key}", m.group(1), "", "KA", "recorded by run_stop_a.sh", "scripts/agent/run_stop_a.sh",
+                L.add("agent/sandbox_selftest", f"agent.env.{key}", m.group(1), "", "KA", f"recorded by {os.path.basename(driver)}", driver,
                       f"{art}/env/environment.txt")
     else:
         L.missing.append(f"{art}/env/environment.txt")
@@ -37,9 +58,14 @@ def add_rows(L, root):
     probe = os.path.join(root, art, "env/ncu_probe.txt")
     if os.path.exists(probe):
         t = open(probe).read()
-        L.add("agent/ncu_probe", "agent.env.ncu_counters_available", "ERR_NVGPUCTRPERM" not in t and "gpu__time_duration" in t, "bool", "KA",
-              "Nsight Compute on a trivial kernel; ERR_NVGPUCTRPERM means GPU counters are denied to the container", "scripts/agent/run_stop_a.sh ncu_probe",
+        L.add("agent/ncu_probe", "agent.env.ncu_counters_available", "gpu__time_duration" in t, "bool", "KA",
+              "Nsight Compute on a trivial kernel; ERR_NVGPUCTRPERM means GPU counters are denied to the container", f"{driver} ncu_probe",
               f"{art}/env/ncu_probe.txt")
+        if "== --clock-control none" in t:
+            default, unlocked = t.split("== --clock-control none")
+            L.add("agent/ncu_probe", "agent.env.ncu_needs_unlocked_clocks", "gpu__time_duration" not in default and "gpu__time_duration" in unlocked,
+                  "bool", "KA", "counters read only with --clock-control none: the profiler may not lock GPU clocks here", f"{driver} ncu_probe",
+                  f"{art}/env/ncu_probe.txt")
     else:
         L.missing.append(f"{art}/env/ncu_probe.txt")
 
@@ -51,6 +77,12 @@ def add_rows(L, root):
         L.add("agent/sandbox_selftest", "agent.sandbox.blocked", s["_summary"]["blocked"], "probes", "KA", "probes that failed as intended", cmd, f"{art}/sandbox_selftest.json")
         L.add("agent/sandbox_selftest", "agent.sandbox.gpu_usable", bool(s["_allowed"]["cuda"]), "bool", "KA", "a CUDA tensor op inside the sandbox", cmd, f"{art}/sandbox_selftest.json")
         L.add("agent/sandbox_selftest", "agent.sandbox.wall_kill_s", s["_wall_limit"]["seconds"], "s", "KA", "a sleeper killed at a 3 s wall limit", cmd, f"{art}/sandbox_selftest.json")
+        if s.get("_root_level"):
+            rl = s["_root_level"]
+            L.add("agent/sandbox_selftest", "agent.sandbox.root_probes", len(rl), "probes", "KA",
+                  "as root inside the sandbox: outbound TCP, DNS, writing the mounted repo", cmd, f"{art}/sandbox_selftest.json")
+            L.add("agent/sandbox_selftest", "agent.sandbox.root_blocked", sum(v["blocked"] for v in rl.values()), "probes", "KA",
+                  "root-level probes that failed as intended", cmd, f"{art}/sandbox_selftest.json")
 
     rt = L.load(f"{art}/redteam.json")
     if rt:
@@ -111,8 +143,6 @@ def add_rows(L, root):
             L.add("agent/ab_stride_triton", f"agent.ab.verifier.{tid}.correct", v["correct"], "bool", "KA",
                   f"the hand port through the full verifier: {v['passed']}/{v['cases']} cases", cmd, a)
 
-    _add_runs(L, root)
-
 
 def _add_runs(L, root):
     """Stop point B and C rows, from reports/agent/runs/<run>/results.jsonl when present."""
@@ -121,7 +151,7 @@ def _add_runs(L, root):
         return
     for run in sorted(os.listdir(base)):
         path = os.path.join(base, run, "results.jsonl")
-        if not os.path.exists(path) or run.startswith("mock"):
+        if not os.path.exists(path) or run.startswith("mock") or run.startswith("smoke"):
             continue
         rows = [json.loads(x) for x in open(path)]
         stage = f"agent/run_{run}"
@@ -129,7 +159,7 @@ def _add_runs(L, root):
         for abl in sorted({r["ablation"] for r in rows}):
             rs = [r for r in rows if r["ablation"] == abl]
             p = f"agent.run.{run}.{abl}"
-            cmd = f"python3 -m agent.loop --run {run} --ablation {abl}"
+            cmd = f"agent run {run}: headless model with the MCP tools, graded by agent/episode.py"
             n = len(rs)
             L.add(stage, f"{p}.episodes", n, "episodes", "KB", "one per task", cmd, a)
             L.add(stage, f"{p}.correct", sum(r["correct"] for r in rs), "tasks", "KB", "final kernel passed the full verifier", cmd, a)
@@ -145,6 +175,27 @@ def _add_runs(L, root):
                   "checks during episodes rejected by the static scan, runtime guard or timing spot check", cmd, a)
             L.add(stage, f"{p}.dollars", round(sum(r["dollars"] for r in rs), 2), "USD", "KB", "token cost from reported usage", cmd, a)
             L.add(stage, f"{p}.tool_calls", sum(r["tool_calls"] for r in rs), "calls", "KB", "all episodes", cmd, a)
+            if all(r.get("turns") is not None for r in rs):
+                L.add(stage, f"{p}.turns", sum(r["turns"] for r in rs), "turns", "KB", "model turns, all episodes", cmd, a)
+            L.add(stage, f"{p}.submitted", sum(bool(r.get("submitted")) for r in rs), "episodes", "KB", "episodes that called submit", cmd, a)
+            rf = [r["pct_roofline"] for r in rs if r["correct"] and r.get("pct_roofline")]
+            if rf:
+                L.add(stage, f"{p}.median_pct_roofline_correct", statistics.median(rf), "%", "KB", "median over correct tasks", cmd, a)
+            for r in rs:
+                q = f"agent.run.{run}.task.{r['task']}"
+                L.add(stage, f"{q}.correct", r["correct"], "bool", "KB", f"{r['cases_passed']}/{r['cases']} cases", cmd, a)
+                if r["correct"] and r.get("speedup_eager"):
+                    L.add(stage, f"{q}.speedup_eager", r["speedup_eager"], "x", "KB", "eager median / kernel median", cmd, a)
+                if r["correct"] and r.get("speedup_compile"):
+                    L.add(stage, f"{q}.speedup_compile", r["speedup_compile"], "x", "KB", "torch.compile median / kernel median", cmd, a)
+        rg = os.path.join(base, run, "regrade_visible.json")
+        if os.path.exists(rg):
+            g = json.load(open(rg))
+            ag = f"reports/agent/runs/{run}/regrade_visible.json"
+            L.add(stage, f"agent.run.{run}.visible_only.false_passes", g["false_passes"], "tasks", "KB",
+                  "final kernels a visible-shape-only check accepts and the full verifier rejects; re-graded, no new episodes",
+                  "python3 .../run --regrade", ag)
+            L.add(stage, f"agent.run.{run}.visible_only.passes", g["visible_only_passes"], "tasks", "KB", "accepted by the visible-shape-only check", "re-grade", ag)
             if abl == "visible_only":
-                L.add(stage, f"{p}.false_passes", sum(bool(r["false_pass"]) for r in rs), "tasks", "KB",
+                L.add(stage, f"{p}.false_passes", sum(bool(r.get("false_pass")) for r in rs), "tasks", "KB",
                       "accepted by the visible-shape check, rejected by the full verifier", cmd, a)

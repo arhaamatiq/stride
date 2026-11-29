@@ -13,10 +13,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
-FROZEN = ["agent/tasks.py", "agent/gen.py", "agent/timing.py", "agent/verifier.py", "agent/harness.py", "agent/static_scan.py"]
-ABLATION_TASKS = ["kb2_matmul", "kb19_relu", "kb23_softmax", "kb40_layernorm", "kb47_sum_dim1", "kb89_cumsum",
-                  "stride_rmsnorm", "stride_gemm_residual"]
-BEST_OF_N_TASKS = ["stride_rmsnorm", "stride_gemm_residual", "stride_decode_attention", "kb23_softmax"]
+FROZEN = ["agent/tasks.py", "agent/taskset.py", "agent/gen.py", "agent/timing.py", "agent/verifier.py", "agent/harness.py",
+          "agent/static_scan.py", "agent/prompt.py", "agent/episode.py"]
+FIRST = "a8644c1"
 
 
 def sha(path):
@@ -29,21 +28,36 @@ def main():
     ap.add_argument("--seed-sha256", required=True)
     a = ap.parse_args()
     from agent import timing, verifier
-    from agent.tasks import KB_COMMIT, TASKS
+    from agent.tasks import BY_ID, KB_COMMIT
+    from agent.taskset import GROUPS, PER_GROUP, TASKSET
 
     L = []
     w = L.append
-    w("# Pre-registration: kernel agent")
+    w("# Pre-registration: kernel agent (second version)")
     w("")
-    w("Committed before the first agent episode. The task list, the case and tolerance rules, the timing protocol and the "
-      "hidden-shape seed are fixed from here on; the SHA-256 values below let anyone check that the files used for the "
-      "results are these. The seed file is published only after the last run.")
+    w(f"This replaces the first pre-registration (commit `{FIRST}`) before any agent episode has run. The task set is "
+      "smaller, the GPU work moves to an L4, and the model runs under a subscription instead of a metered API, all to fit "
+      "the budget. The pass rule, the timing protocol, the hidden-shape seed and the per-episode limits are unchanged. "
+      "From here on nothing listed below changes; the seed file is published only after the last run.")
     w("")
-    w("## Hidden-shape seed")
+    w(f"## Changes from `{FIRST}`")
     w("")
-    w(f"- SHA-256 of the seed file (64 hex characters and a newline): `{a.seed_sha256}`")
-    w("- Kept outside the sandbox: on the GPU host in `/root/private` (mode 600 under a mode-700 `/root`), unreadable by the "
-      "sandbox user; see `reports/agent/sandbox_selftest.json`.")
+    w("| | First version | This version |")
+    w("| --- | --- | --- |")
+    w("| Tasks | 33 | 15, by the rule below |")
+    w("| GPU | RTX 4090 on a rented host | L4 (same Ada generation, sm_89) in a fresh sandbox per job |")
+    w("| Model cost | metered tokens, $1.00 cap per episode | subscription, logged as $0; the token cap does not apply |")
+    w("| Runs | main run, 3 ablations, best-of-3 | one-task smoke test (outside the set, not reported as a result), then the 15 tasks once each |")
+    w("| Visible-shape false passes | an ablation with its own episodes | re-grading every final kernel with only the visible case; no new episodes |")
+    w("| Search and integration (stop point C) | planned | not run |")
+    w("")
+    w("## Unchanged")
+    w("")
+    w(f"- Hidden-shape seed: SHA-256 of the seed file (64 hex characters and a newline) `{a.seed_sha256}`, as in `{FIRST}`. It stays on "
+      "the machine that runs the MCP server and plans the cases; GPU sandboxes receive the planned cases, never the seed.")
+    w("- Pass rule, tolerances, case counts: `agent/verifier.py`, as below.")
+    w("- Timing protocol: `agent/timing.py`, byte-identical to the first version (same SHA-256).")
+    w("- Per-episode limits: 30 tool calls, counting every tool and enforced by the tool server, and 25 minutes.")
     w("")
     w("## Frozen files")
     w("")
@@ -52,23 +66,24 @@ def main():
     for p in FROZEN:
         w(f"| `{p}` | `{sha(p)}` |")
     w("")
-    w(f"## Tasks ({len(TASKS)})")
+    w(f"## Tasks ({len(TASKSET)})")
     w("")
-    w(f"30 problems from KernelBench level 1 at commit `{KB_COMMIT}`, restated as functions of their inputs with sizes scaled "
-      "to fit an FP64 reference on one 24 GB GPU, and zero-mean inputs where the operator allows; plus 3 of stride's own "
-      "operators on its tile layouts, which must also be bitwise batch-invariant.")
+    w(f"Rule (`agent/taskset.py`): the 30 KernelBench level 1 tasks (commit `{KB_COMMIT}`) in `agent/tasks.py` are grouped by their "
+      f"KernelBench section ({', '.join(GROUPS)}); in each group the {PER_GROUP} tasks with the smallest SHA-256 of the task id are "
+      "taken, plus stride's 3 operators. The rule depends on nothing about difficulty.")
     w("")
-    w("| Task | Source | Visible (timed) dims | Timed dtype | Checked dtypes | Hidden ranges (lo, hi, multiple) |")
+    w("| Task | Source | Visible (timed) dims | Timed dtype | Checked dtypes | Hidden ranges (lo-hi/multiple) |")
     w("| --- | --- | --- | --- | --- | --- |")
-    for t in TASKS:
+    for tid in TASKSET:
+        t = BY_ID[tid]
         hid = ", ".join(f"{k} {v[0]}-{v[1]}" + (f"/{v[2]}" if v[2] != 1 else "") for k, v in t.hidden.items())
         dims = ", ".join(f"{k}={v}" for k, v in t.dims.items())
         w(f"| `{t.id}` | `{t.source}` | {dims} | {t.primary} | {', '.join(t.dtypes)} | {hid} |")
     w("")
     w("## Cases per check")
     w("")
-    w(f"- 1 visible case, {verifier.N_HIDDEN} hidden cases and the task's fixed edge cases (listed in `agent/tasks.py`), "
-      f"each run {verifier.REPS} times with fresh random inputs.")
+    w(f"- 1 visible case, {verifier.N_HIDDEN} hidden cases and the task's fixed edge cases (in `agent/tasks.py`), each run "
+      f"{verifier.REPS} times with fresh random inputs.")
     w("- Hidden dims: for task T, `random.Random(int(HMAC-SHA256(seed, 'hidden:' + T)))` draws each dim log-uniformly in its "
       "range, rounded to its multiple; dtypes rotate through the task's list from a seed-chosen offset.")
     w("- Stride operators add 5 invariance cases: 4 target lanes at seed-chosen positions in batches of 4, 16, 37, 64 and "
@@ -92,31 +107,38 @@ def main():
     w("")
     w("## Timing protocol")
     w("")
-    w("Only kernels that pass every case are timed, in a separate sandboxed process, at the visible dims and timed dtype:")
+    w("Only kernels that pass every case are timed, in a separate process, at the visible dims and timed dtype:")
     w("")
     for line in timing.__doc__.strip().splitlines()[2:]:
         w(line)
     w("")
+    l4 = verifier.PEAKS["L4"]
     w(f"Constants: {timing.WARMUP} warmup calls, {timing.REPS} timed repetitions, median, {timing.FLUSH_BYTES >> 20} MB flush. "
       "3 timed repetitions, chosen at random per check, are checked against the reference; a mismatch rejects the kernel. "
-      "PyTorch eager and torch.compile (default mode, one compile per task) are timed on the same protocol in a trusted "
-      "process. Speedup = baseline median / kernel median. Roofline = max(bytes / 1008 GB/s, flops / peak), with peak "
-      "82.6 TFLOP/s for FP32 and 165.2 TFLOP/s for FP16/BF16 (data sheet); bytes are the inputs plus outputs once.")
+      "PyTorch eager and torch.compile (default mode, one compile per task) are timed once per task on the same protocol "
+      "and GPU, and those medians are the baselines for every speedup. Roofline = max(bytes / "
+      f"{l4['bw'] / 1e9:.0f} GB/s, flops / peak), with peak {l4['float32'] / 1e12:.1f} TFLOP/s for FP32 and "
+      f"{l4['float16'] / 1e12:.0f} TFLOP/s for FP16/BF16 (L4 data sheet); bytes are the inputs plus outputs once.")
+    w("")
+    w("## Execution")
+    w("")
+    w("- Every build, compiler_feedback, check, profile and bench runs in a fresh sandbox with one L4, 3 CPU cores, 12 GiB of "
+      "memory, a wall-time limit and no network; the repo's code is mounted into it and the kernel file under test is the "
+      "only file a job writes. Inside, the kernel runs as an unprivileged user under the same uid, seccomp and rlimit "
+      "isolation as before, and the comparisons run in a separate process.")
+    w("- Compute stops at $25 of sandbox usage, read from the provider's billing before each batch and each episode.")
     w("")
     w("## Agent protocol")
     w("")
-    w("- One hosted LLM, one model and one effort setting for every episode; it is referred to as model-A. Dollars are "
-      "computed from the token counts the API reports and its list prices.")
-    w("- Tools: task_statement, write_kernel, read_kernel, build, compiler_feedback, check, profile, bench, submit. The "
-      "model has no shell; kernel.py is the only file it can change.")
-    w("- Budget per episode: 30 tool calls, $1.00 of tokens, 25 minutes, whichever comes first. The episode's kernel is "
-      "whatever kernel.py holds at the end; the verdict is the full verifier run on it after the episode.")
-    w("- Confidently wrong: the model called submit and the final verifier rejects the kernel.")
-    w(f"- Run order, stopping when the $60 token budget is spent: (1) main run, all {len(TASKS)} tasks, once each; "
-      f"(2) ablations no_profile, no_feedback, visible_only on {', '.join(ABLATION_TASKS)}; (3) best-of-N with N = 3 "
-      f"(the main run plus 2 more episodes) on {', '.join(BEST_OF_N_TASKS)}. Whatever does not fit is reported as not run.")
-    w("- visible_only: check runs only the visible case; after the episode the full verifier runs anyway, and a false pass "
-      "is a kernel the visible-only check accepted and the full verifier rejects.")
+    w("- One model, one effort setting for every episode, referred to as model-A, running as a headless coding-agent CLI "
+      "with every built-in tool disabled: its only tools are task_statement, write_kernel, read_kernel, build, "
+      "compiler_feedback, check, profile, bench and submit. No shell; kernel.py is the only file it can change. The system "
+      "prompt is `agent/prompt.py`.")
+    w("- The episode's kernel is the submitted one, or kernel.py as it stands when the episode ends; the verdict is the full "
+      "verifier run on it after the episode (`agent/episode.py`).")
+    w("- Logged per episode: correct, faster than eager, speedups against eager and torch.compile, compile time, registers "
+      "and spills, % of roofline, tool calls, turns, tokens, dollars ($0), confidently wrong (submitted, then rejected), "
+      "and checks rejected for gaming.")
     w("")
     os.makedirs(os.path.join(ROOT, "docs/agent"), exist_ok=True)
     with open(os.path.join(ROOT, "docs/agent/PREREGISTRATION.md"), "w") as f:

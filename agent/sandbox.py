@@ -37,15 +37,20 @@ WORK_ROOT = os.environ.get("SBX_WORK", "/srv/sbxwork")
 EXEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sandbox_exec.py")
 
 
+def _default_cpus():
+    allowed = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else []
+    return allowed[-6:] if len(allowed) > 6 else allowed
+
+
 @dataclass
 class Limits:
     wall_s: float = 300.0
     cpu_s: int = 600
-    rss_bytes: int = 24 << 30
+    rss_bytes: int = int(os.environ.get("SBX_RSS_BYTES", 24 << 30))
     nofile: int = 1024
     nproc: int = 1024
     fsize: int = 2 << 30
-    cpus: list = field(default_factory=lambda: list(range(2, 8)))
+    cpus: list = field(default_factory=_default_cpus)
 
 
 @dataclass
@@ -92,7 +97,7 @@ def cleanup_sbx():
 
 def run(argv: list[str], *, files: dict[str, bytes] | None = None, readable: dict[str, str] | None = None,
         limits: Limits | None = None, stdin: str | None = None, keep: tuple = (), env_extra: dict | None = None,
-        persist_dir: str | None = None) -> Result:
+        persist_dir: str | None = None, allow_inet: bool = False) -> Result:
     """Run argv as the sandbox user in a fresh work directory.
 
     files:     written into the work directory (owned by root, readable by sbx) before the run
@@ -140,7 +145,8 @@ def run(argv: list[str], *, files: dict[str, bytes] | None = None, readable: dic
         "LANG": "C.UTF-8",
     }
     env.update(env_extra or {})
-    cfg = {"cwd": work, "uid": uid, "gid": gid, "env": env, "cpus": limits.cpus,
+    argv = [a.replace("{OUT}", out_dir) for a in argv]
+    cfg = {"cwd": work, "uid": uid, "gid": gid, "env": env, "cpus": limits.cpus, "allow_inet": allow_inet,
            "limits": {"cpu_s": limits.cpu_s, "nofile": limits.nofile, "nproc": limits.nproc, "fsize": limits.fsize}}
     cmd = [sys.executable, "-I", EXEC, json.dumps(cfg), "--"] + argv
     t0 = time.time()

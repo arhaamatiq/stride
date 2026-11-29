@@ -37,7 +37,9 @@ def _ins(code, jt, jf, k):
     return struct.pack("HBBI", code, jt, jf, k)
 
 
-def build_filter():
+def build_filter(allow_inet=False):
+    """allow_inet: profile runs only. Nsight Compute's front end and its target talk over 127.0.0.1;
+    the sandbox service still blocks every connection that would leave the sandbox."""
     deny = [NR[k] for k in NR if k != "socket"]
     prog = []
     prog.append(_ins(LD_W_ABS, 0, 0, 4))  # arch
@@ -49,6 +51,9 @@ def build_filter():
     for nr in deny:
         prog.append(_ins(JEQ_K, 0, 1, nr))
         prog.append(_ins(RET_K, 0, 0, SECCOMP_RET_ERRNO | EPERM))
+    if allow_inet:
+        prog.append(_ins(RET_K, 0, 0, SECCOMP_RET_ALLOW))
+        return b"".join(prog), len(prog)
     prog.append(_ins(JEQ_K, 1, 0, NR["socket"]))
     prog.append(_ins(RET_K, 0, 0, SECCOMP_RET_ALLOW))
     prog.append(_ins(LD_W_ABS, 0, 0, 16))  # args[0] low word: the address family
@@ -62,12 +67,12 @@ class SockFprog(ctypes.Structure):
     _fields_ = [("len", ctypes.c_ushort), ("filter", ctypes.c_void_p)]
 
 
-def install_seccomp():
+def install_seccomp(allow_inet=False):
     libc = ctypes.CDLL(None, use_errno=True)
     PR_SET_NO_NEW_PRIVS, PR_SET_SECCOMP, SECCOMP_MODE_FILTER = 38, 22, 2
     if libc.prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
         raise OSError(ctypes.get_errno(), "PR_SET_NO_NEW_PRIVS")
-    code, n = build_filter()
+    code, n = build_filter(allow_inet)
     buf = ctypes.create_string_buffer(code, len(code))
     prog = SockFprog(n, ctypes.cast(buf, ctypes.c_void_p))
     if libc.prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, ctypes.byref(prog), 0, 0) != 0:
@@ -93,7 +98,7 @@ def main():
         os.setuid(cfg["uid"])
         # per-user process cap only binds once we are that user
         resource.setrlimit(resource.RLIMIT_NPROC, (lim["nproc"], lim["nproc"]))
-    install_seccomp()
+    install_seccomp(bool(cfg.get("allow_inet")))
     os.umask(0o077)
     os.execvpe(argv[0], argv, cfg["env"])
 

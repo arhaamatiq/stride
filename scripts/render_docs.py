@@ -15,8 +15,29 @@ import sys
 BULLET_LIMIT = 104
 
 
+def agent_task_table(metrics, run):
+    """Per-task results of an agent run, from its ledger rows only."""
+    pre = f"agent.run.{run}.task."
+    tasks = []
+    for k in metrics:
+        if k.startswith(pre) and k.endswith(".correct"):
+            tasks.append(k[len(pre):-len(".correct")])
+    lines = ["| Task | Correct | Speedup vs eager | Speedup vs torch.compile |", "| --- | --- | --- | --- |"]
+    for t in tasks:
+        ok = metrics[f"{pre}{t}.correct"]
+        se = metrics.get(f"{pre}{t}.speedup_eager")
+        sc = metrics.get(f"{pre}{t}.speedup_compile")
+        lines.append(f"| `{t}` | {'yes' if ok else 'no'} | {f'{se:.2f}x' if se else '-'} | {f'{sc:.2f}x' if sc else '-'} |")
+    return "\n".join(lines)
+
+
 def render(text, metrics, source):
     def sub(match):
+        if match.group(1).startswith("table:"):
+            run = match.group(1)[len("table:"):]
+            if not any(k.startswith(f"agent.run.{run}.task.") for k in metrics):
+                sys.exit(f"{source}: no ledger rows for agent run {run!r}")
+            return agent_task_table(metrics, run)
         key, _, fmt = match.group(1).partition("|")
         if key not in metrics:
             sys.exit(f"{source}: no ledger row named {key!r}")

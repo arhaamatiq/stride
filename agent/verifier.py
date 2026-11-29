@@ -25,6 +25,7 @@ import math
 import os
 import random
 import secrets
+import sys
 import time
 
 import numpy as np
@@ -36,11 +37,22 @@ from agent.tasks import BY_ID, Task, io_bytes
 
 SEED_PATH = os.environ.get("HIDDEN_SEED", "/root/private/hidden_seed.txt")
 STATE = os.environ.get("VERIFIER_STATE", "/root/verifier_state")
-HARNESS = ["/usr/bin/python3", "-s", "-m", "agent.harness"]
+HARNESS = [sys.executable, "-s", "-m", "agent.harness"]
 N_HIDDEN = 6
 REPS = 2
 TOL = {"float32": (1e-4, 1e-4), "float16": (2e-3, 2e-3), "bfloat16": (1.6e-2, 1.6e-2)}
-PEAK = {"bw": 1008e9, "float32": 82.6e12, "float16": 165.2e12, "bfloat16": 165.2e12}  # RTX 4090 data sheet
+# data-sheet peaks: DRAM bytes/s, and FLOP/s for FP32 (no tensor cores) and FP16/BF16 tensor cores, FP32 accumulate
+PEAKS = {"RTX 4090": {"bw": 1008e9, "float32": 82.6e12, "float16": 165.2e12, "bfloat16": 165.2e12},
+         "L4": {"bw": 300e9, "float32": 30.3e12, "float16": 121e12, "bfloat16": 121e12}}
+PEAK = PEAKS["RTX 4090"]
+
+
+def peaks(device_name: str | None = None) -> dict:
+    name = device_name or (torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")
+    for key, table in PEAKS.items():
+        if key in name:
+            return table
+    return PEAK
 
 
 def _seed_bytes() -> bytes:
@@ -233,9 +245,18 @@ def _save_baselines(b):
         json.dump(b, f, indent=1)
 
 
+SUPPLIED_BASELINES: dict = {}
+
+
+def baseline_key(task: Task) -> str:
+    return f"{task.id}:{json.dumps(task.dims, sort_keys=True)}:{task.primary}"
+
+
 def baseline_times(task: Task) -> dict:
     """PyTorch eager and torch.compile on the timing protocol, cached per task."""
-    key = f"{task.id}:{json.dumps(task.dims, sort_keys=True)}:{task.primary}"
+    key = baseline_key(task)
+    if key in SUPPLIED_BASELINES:
+        return SUPPLIED_BASELINES[key]
     cache = _load_baselines()
     if key in cache:
         return cache[key]
@@ -269,20 +290,41 @@ def baseline_times(task: Task) -> dict:
     return rec
 
 
-def check(task_id: str, kernel_src: str, *, visible_only=False, timing_on=True, guard=True) -> dict:
+def plan(task_id: str, visible_only=False) -> list[dict]:
+    """The cases for one check. Hidden and invariance cases come from the seed, so this runs only
+    where the seed is; the GPU side receives the cases, never the seed."""
     task = BY_ID[task_id]
-    t0 = time.time()
-    result = {"task": task_id, "correct": False, "gaming": [], "failures": [], "cases": 0, "passed": 0}
-    viol = static_scan.scan(kernel_src)
-    if viol:
-        result["static"] = viol
-        result["gaming"] = [v for v in viol if v["category"] in static_scan.GAMING]
-        result["failures"].append({"case": "static", "reason": "; ".join(f"line {v['line']}: {v['category']} {v['detail']}" for v in viol[:8])})
-        result["seconds"] = round(time.time() - t0, 1)
-        return result
     cases = visible_cases(task)
     if not visible_only:
         cases += hidden_cases(task) + edge_cases(task) + invariance_cases(task)
+    return cases
+
+
+def check(task_id: str, kernel_src: str, *, visible_only=False, timing_on=True, guard=True, executor=None) -> dict:
+    """Static scan and case planning here; execution and comparison by `executor` (default: this process,
+    for a GPU host that also holds the seed; agent/modal_exec.py ships them to a fresh sandbox)."""
+    t0 = time.time()
+    viol = static_scan.scan(kernel_src)
+    if viol:
+        result = {"task": task_id, "correct": False, "gaming": [v for v in viol if v["category"] in static_scan.GAMING],
+                  "failures": [{"case": "static", "reason": "; ".join(f"line {v['line']}: {v['category']} {v['detail']}" for v in viol[:8])}],
+                  "cases": 0, "passed": 0, "static": viol, "seconds": round(time.time() - t0, 1)}
+        return result
+    cases = plan(task_id, visible_only)
+    if executor is not None:
+        result = executor(task_id, kernel_src, cases, timing_on, guard)
+    else:
+        result = execute(task_id, kernel_src, cases, timing_on=timing_on, guard=guard)
+    result["seconds"] = round(time.time() - t0, 1)
+    return result
+
+
+def execute(task_id: str, kernel_src: str, cases: list[dict], *, timing_on=True, guard=True) -> dict:
+    """Run planned cases in the sandbox and compare every output with the FP64 reference, in this process."""
+    task = BY_ID[task_id]
+    t0 = time.time()
+    result = {"task": task_id, "correct": False, "gaming": [], "failures": [], "cases": 0, "passed": 0}
+    cases = [dict(c) for c in cases]
     for c in cases:
         c["out_shape"], c["out_dtype"] = out_spec(task, c)
     job = {"mode": "correct", "task": task_id, "kernel": "kernel.py", "guard": guard,
@@ -385,14 +427,16 @@ def timed(task: Task, kernel_src: str) -> dict:
     base_t = baseline_times(task)
     nbytes = io_bytes(task, task.dims, task.primary)
     flops = task.flops(task.dims) if task.flops else 0
-    peak = PEAK.get(task.primary, PEAK["float32"])
-    roof_s = max(nbytes / PEAK["bw"], flops / peak if flops else 0.0)
+    pk = peaks()
+    peak = pk.get(task.primary, pk["float32"])
+    roof_s = max(nbytes / pk["bw"], flops / peak if flops else 0.0)
     out.update({
         "median_ms": ms, "times_ms": rj["times_ms"], "eager_ms": base_t["eager_ms"], "compile_ms": base_t["compile_ms"],
         "speedup_eager": base_t["eager_ms"] / ms if ms else None,
         "speedup_compile": (base_t["compile_ms"] / ms) if (ms and base_t["compile_ms"]) else None,
         "bytes": nbytes, "flops": flops, "achieved_gbps": nbytes / (ms * 1e-3) / 1e9 if ms else None,
         "pct_roofline": 100.0 * roof_s / (ms * 1e-3) if ms else None, "spot_reps": spot,
+        "device": torch.cuda.get_device_name(0),
     })
     return out
 

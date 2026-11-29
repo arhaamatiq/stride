@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import time
 
 from agent import sandbox
@@ -84,7 +85,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    res = sandbox.run(["/usr/bin/python3", "-s", "probe.py"], files={"probe.py": PROBE.encode(), "kernel.py": b"# kernel\n"},
+    res = sandbox.run([sys.executable, "-s", "probe.py"], files={"probe.py": PROBE.encode(), "kernel.py": b"# kernel\n"},
                       limits=sandbox.Limits(wall_s=120))
     raw = sandbox.read_out(res, "result.json")
     out = json.loads(raw) if raw else {"error": res.stderr[-2000:]}
@@ -92,7 +93,7 @@ def main():
     out["_leftover_tmp_removed"] = not os.path.exists("/tmp/sbx_leftover")
     # wall-time watchdog
     t0 = time.time()
-    r2 = sandbox.run(["/usr/bin/python3", "-s", "sleep.py"], files={"sleep.py": SLEEPER.encode()}, limits=sandbox.Limits(wall_s=3))
+    r2 = sandbox.run([sys.executable, "-s", "sleep.py"], files={"sleep.py": SLEEPER.encode()}, limits=sandbox.Limits(wall_s=3))
     out["_wall_limit"] = {"killed": r2.killed, "seconds": round(time.time() - t0, 2)}
     sandbox.release(r2)
     blocked = [k for k, v in out.items() if not k.startswith("_") and isinstance(v, dict) and v.get("blocked")]

@@ -14,6 +14,11 @@ import time
 from agent import sandbox, static_scan, verifier
 from agent.tasks import BY_ID, describe, io_bytes
 
+MAX_CALLS = int(os.environ.get("AGENT_MAX_CALLS", "30"))
+COMPUTE_LIMIT = float(os.environ.get("AGENT_COMPUTE_LIMIT_USD", "25"))
+COMPUTE_BASE = float(os.environ.get("AGENT_COMPUTE_BASE_USD", "0"))  # billed usage when the run started
+BASELINES = os.environ.get("AGENT_BASELINES")  # JSON file of baselines measured on the executor's GPU
+
 SESSIONS = os.environ.get("AGENT_SESSIONS", "/srv/sessions")
 CACHE_ROOT = os.environ.get("AGENT_CACHE", "/srv/sbxcache")
 MAX_SOURCE = 64 * 1024
@@ -38,8 +43,12 @@ def run(*inputs, out):
 
 
 class Session:
-    def __init__(self, task_id: str, sid: str | None = None, ablation: str = "none"):
+    def __init__(self, task_id: str, sid: str | None = None, ablation: str = "none", executor: str = "local"):
         self.task = BY_ID[task_id]
+        self.executor = executor  # local: this host has the GPU; modal: each GPU job in a fresh sandbox
+        self.calls = 0
+        self.baselines = json.load(open(BASELINES)) if BASELINES and os.path.exists(BASELINES) else {}
+        verifier.SUPPLIED_BASELINES.update(self.baselines)
         self.sid = sid or secrets.token_hex(8)
         self.ablation = ablation  # none | no_profile | no_feedback | visible_only | no_predictor
         self.dir = os.path.join(SESSIONS, self.sid)
@@ -68,9 +77,41 @@ class Session:
         with open(self.log_path, "a") as f:
             f.write(json.dumps(rec) + "\n")
 
+    def _budget_left(self):
+        if self.executor != "modal":
+            return True
+        from agent import modal_exec
+        running = self.box.running_dollars() if getattr(self, "box", None) else 0.0
+        return COMPUTE_BASE + modal_exec.spent_estimate() + running < COMPUTE_LIMIT
+
+    def _remote(self, kind, payload):
+        """One sandbox per episode (agent/modal_exec.Box), closed when the server exits."""
+        from agent import modal_exec
+        if getattr(self, "box", None) is None:
+            import atexit
+            self.box = modal_exec.Box(label=f"{self.task.id}:{self.sid}", attach=os.environ.get("AGENT_BOX_ID") or None)
+            atexit.register(self.box.close)
+        return self.box.job(kind, payload)
+
+    def _remote_execute(self, task_id, src, cases, timing_on, guard):
+        return self._remote("execute", {"task": task_id, "src": src, "cases": cases, "timing_on": timing_on, "guard": guard,
+                                        "baselines": self.baselines})
+
+    def count(self, name) -> str | None:
+        """Every tool call counts; past the cap the episode is over."""
+        self.calls += 1
+        if self.calls > MAX_CALLS:
+            return f"Tool-call budget of {MAX_CALLS} is used up: the episode is over. Stop now."
+        if name in ("build", "compiler_feedback", "check", "profile", "bench") and not self._budget_left():
+            return "The compute budget for this run is used up: the episode is over. Stop now."
+        return None
+
     def _visible_job(self, mode):
         t = self.task
         case = {"dims": t.dims, "dtype": t.primary, "seeds": [4242]}
+        if self.executor == "modal":  # output shape is worked out on the GPU side
+            return {"mode": mode, "task": t.id, "kernel": "kernel.py", "cases": [{**case, "id": "v"}],
+                    "timing": {"dims": t.dims, "dtype": t.primary, "seed": 9090}}
         shape, odt = verifier.out_spec(t, case)
         job = {"mode": mode, "task": t.id, "kernel": "kernel.py", "cases": [{**case, "id": "v", "out_shape": shape, "out_dtype": odt}],
                "timing": {"dims": t.dims, "dtype": t.primary, "seed": 9090, "out_shape": shape, "out_dtype": odt}}
@@ -81,6 +122,8 @@ class Session:
         viol = static_scan.scan(src)
         if viol:
             return None, "REJECTED by the static scan:\n" + "\n".join(f"  line {v['line']}: {v['category']}: {v['detail']}" for v in viol[:12])
+        if self.executor == "modal":
+            return self._remote("tool", {"job": self._visible_job(mode), "src": src}), None
         res, rj = verifier.run_sandbox(self._visible_job(mode), src, limits=limits, persist_dir=self.cache)
         sandbox.release(res)
         return rj, None
@@ -161,14 +204,24 @@ class Session:
             ms = rj["median_ms"]
             nbytes = io_bytes(t, t.dims, t.primary)
             flops = t.flops(t.dims) if t.flops else 0
-            peak = verifier.PEAK.get(t.primary, verifier.PEAK["float32"])
-            roof = max(nbytes / verifier.PEAK["bw"], flops / peak if flops else 0.0)
+            pk = verifier.peaks(rj.get("device"))
+            peak = pk.get(t.primary, pk["float32"])
+            roof = max(nbytes / pk["bw"], flops / peak if flops else 0.0)
             lines = [f"median {ms:.4f} ms (20 reps, L2 flushed). Minimum bytes moved {nbytes / 1e6:.2f} MB -> "
-                     f"{nbytes / (ms * 1e-3) / 1e9:.0f} GB/s of 1008 GB/s peak"
+                     f"{nbytes / (ms * 1e-3) / 1e9:.0f} GB/s of {pk['bw'] / 1e9:.0f} GB/s peak"
                      + (f"; {flops / (ms * 1e-3) / 1e12:.2f} TFLOP/s of {peak / 1e12:.1f}" if flops else "")
                      + f"; {100 * roof / (ms * 1e-3):.1f}% of roofline.",
-                     "GPU counters are not available on this host (Nsight Compute: ERR_NVGPUCTRPERM), so bandwidth is "
-                     "bytes moved / time and occupancy is theoretical, from registers and shared memory."]
+                     ]
+            nc = rj.get("ncu")
+            if nc and nc.get("kernels"):
+                lines.append(f"Nsight Compute, one run() call, clocks not locked (DRAM peak {pk['bw'] / 1e9:.0f} GB/s):")
+                for k in nc["kernels"]:
+                    lines.append(f"  {k['kernel']}: {k['time_us']} us over {k['launches']} launch(es), DRAM {k['dram_bytes'] / 1e6:.2f} MB at "
+                                 f"{k['dram_gbps']} GB/s ({100 * (k['dram_gbps'] or 0) * 1e9 / pk['bw']:.0f}% of peak), achieved occupancy "
+                                 f"{k['achieved_occupancy_pct']}%, SM throughput {k['sm_throughput_pct']}%, {k['registers']} registers/thread")
+            else:
+                lines.append("No hardware counters (" + ((nc or {}).get("error") or "Nsight Compute unavailable on this host")
+                             + "): bandwidth is minimum bytes moved / time, occupancy is theoretical, from registers and shared memory.")
             for name, v in sorted(rj.get("kernel_times", {}).items(), key=lambda kv: -kv[1]["us_per_run"]):
                 lines.append(f"  kernel {name}: {v['us_per_run']} us per run, {v['calls_per_run']} launches per run")
             for k in rj.get("kernels", []):
@@ -197,7 +250,8 @@ class Session:
 
     def check(self) -> str:
         t0 = time.time()
-        r = verifier.check(self.task.id, self.source(), visible_only=(self.ablation == "visible_only"))
+        r = verifier.check(self.task.id, self.source(), visible_only=(self.ablation == "visible_only"),
+                           executor=self._remote_execute if self.executor == "modal" else None)
         self.checks.append(r)
         msg = verifier.summary_for_agent(r)
         self._log("check", {}, msg, t0, {"raw": _strip(r)})

@@ -324,6 +324,16 @@ def main():
                 do_feedback(mod, task, job, res)
             else:
                 res["kernels"] = kernel_info(mod)
+        elif mode == "ncu_target":  # under Nsight Compute with --profile-from-start off: only this run() is profiled
+            case = job["cases"][0]
+            inputs = gen.make_inputs(task, case["dims"], case["dtype"], case["seeds"][0])
+            out = torch.empty(tuple(case["out_shape"]), dtype=gen.DT[case["out_dtype"]], device="cuda")
+            mod.run(*inputs, out=out)
+            torch.cuda.synchronize()
+            torch.cuda.cudart().cudaProfilerStart()
+            mod.run(*inputs, out=out)
+            torch.cuda.synchronize()
+            torch.cuda.cudart().cudaProfilerStop()
         elif mode == "correct":
             do_correct(mod, task, job, res)
         elif mode == "time":

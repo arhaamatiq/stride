@@ -24,6 +24,7 @@ from agent.tasks import BY_ID, untile_act
 NORM = importlib.import_module("agent.baselines.stride_rmsnorm")
 GEMM = importlib.import_module("agent.baselines.stride_gemm_residual")
 LANES = [1, 8, 16, 64, 128, 256]
+PLANNED: dict = {}  # task id -> planned verifier cases, when the seed lives elsewhere (agent/remote.py)
 
 
 def bits(t):
@@ -139,7 +140,7 @@ def main():
         report["verifier"] = {}
         for tid, mod in (("stride_rmsnorm", "agent/baselines/stride_rmsnorm.py"), ("stride_gemm_residual", "agent/baselines/stride_gemm_residual.py")):
             src = open(os.path.join(cuda_ref.ROOT, mod)).read()
-            r = verifier.check(tid, src)
+            r = verifier.execute(tid, src, PLANNED[tid]) if tid in PLANNED else verifier.check(tid, src)
             report["verifier"][tid] = {"correct": r["correct"], "passed": r["passed"], "cases": r["cases"],
                                        "invariance": r.get("invariance"), "failures": r["failures"][:3],
                                        "timing": {k: (r.get("timing") or {}).get(k) for k in ("median_ms", "eager_ms", "compile_ms")}}
