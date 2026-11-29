@@ -130,7 +130,10 @@ class Session:
 
     # ---- tools ----
     def task_statement(self) -> str:
-        return describe(self.task)
+        t0 = time.time()
+        msg = describe(self.task)
+        self._log("task_statement", {}, msg, t0)
+        return msg
 
     def write_kernel(self, source: str) -> str:
         t0 = time.time()
@@ -149,7 +152,10 @@ class Session:
         return msg
 
     def read_kernel(self) -> str:
-        return self.source()
+        t0 = time.time()
+        src = self.source()
+        self._log("read_kernel", {}, f"{len(src)} bytes", t0)
+        return src
 
     def build(self) -> str:
         t0 = time.time()
