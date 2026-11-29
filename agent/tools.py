@@ -245,8 +245,13 @@ class Session:
         elif not rj.get("ok"):
             msg = "FAILED:\n" + (rj.get("error") or "unknown error")[-3000:]
         else:
-            b = verifier.baseline_times(self.task)
             ms = rj["median_ms"]
+            key = verifier.baseline_key(self.task)
+            if self.executor == "modal" and key not in verifier.SUPPLIED_BASELINES:
+                msg = f"visible shape, median of 20: kernel {ms:.4f} ms; no PyTorch baseline is stored for this task on this GPU."
+                self._log("bench", {}, msg, t0, {"raw": rj})
+                return msg
+            b = verifier.baseline_times(self.task)
             msg = (f"visible shape, median of 20: kernel {ms:.4f} ms; PyTorch eager {b['eager_ms']:.4f} ms "
                    f"({b['eager_ms'] / ms:.2f}x)"
                    + (f"; torch.compile {b['compile_ms']:.4f} ms ({b['compile_ms'] / ms:.2f}x)" if b.get("compile_ms") else "")
