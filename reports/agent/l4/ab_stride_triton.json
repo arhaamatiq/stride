@@ -1,0 +1,382 @@
+{
+ "date": "2026-11-29T12:22:10Z",
+ "gpu": "NVIDIA L4",
+ "torch": "2.8.0+cu128",
+ "triton": "3.4.0",
+ "shim_build": [
+  "/usr/local/cuda/bin/nvcc",
+  "-O3",
+  "-arch=sm_89",
+  "-fmad=false",
+  "-std=c++17",
+  "-Xcompiler",
+  "-fPIC",
+  "-Xcompiler",
+  "-fno-strict-aliasing",
+  "-shared",
+  "-I/opt/sbx/src",
+  "/opt/sbx/agent/baselines/stride_shim.cu",
+  "/opt/sbx/src/kernels_tc.cu",
+  "/opt/sbx/src/kernels.cu",
+  "-o",
+  "/root/build-shim/libstride_shim.so"
+ ],
+ "protocol": "agent/timing.py: fresh inputs, 256 MB L2 flush, 10 warmup, median of 50",
+ "rmsnorm": {
+  "rows": [
+   {
+    "dims": {
+     "L": 1,
+     "D": 2048
+    },
+    "ms": {
+     "cuda_lane": 0.011264000087976456,
+     "cuda_tile": 0.015359999611973763,
+     "triton": 0.013311999849975109
+    },
+    "bit_equal_to_cuda_lane": {
+     "cuda_tile": true,
+     "triton": true
+    }
+   },
+   {
+    "dims": {
+     "L": 8,
+     "D": 2048
+    },
+    "ms": {
+     "cuda_lane": 0.01228800043463707,
+     "cuda_tile": 0.0435199998319149,
+     "triton": 0.013311999849975109
+    },
+    "bit_equal_to_cuda_lane": {
+     "cuda_tile": true,
+     "triton": true
+    }
+   },
+   {
+    "dims": {
+     "L": 16,
+     "D": 2048
+    },
+    "ms": {
+     "cuda_lane": 0.013311999849975109,
+     "cuda_tile": 0.07577600330114365,
+     "triton": 0.014336000196635723
+    },
+    "bit_equal_to_cuda_lane": {
+     "cuda_tile": true,
+     "triton": true
+    }
+   },
+   {
+    "dims": {
+     "L": 64,
+     "D": 2048
+    },
+    "ms": {
+     "cuda_lane": 0.01945599913597107,
+     "cuda_tile": 0.07884799689054489,
+     "triton": 0.020479999482631683
+    },
+    "bit_equal_to_cuda_lane": {
+     "cuda_tile": true,
+     "triton": true
+    }
+   },
+   {
+    "dims": {
+     "L": 128,
+     "D": 2048
+    },
+    "ms": {
+     "cuda_lane": 0.021503999829292297,
+     "cuda_tile": 0.08396799862384796,
+     "triton": 0.02611199952661991
+    },
+    "bit_equal_to_cuda_lane": {
+     "cuda_tile": true,
+     "triton": true
+    }
+   },
+   {
+    "dims": {
+     "L": 256,
+     "D": 2048
+    },
+    "ms": {
+     "cuda_lane": 0.028672000393271446,
+     "cuda_tile": 0.1013759970664978,
+     "triton": 0.03481600061058998
+    },
+    "bit_equal_to_cuda_lane": {
+     "cuda_tile": true,
+     "triton": true
+    }
+   }
+  ],
+  "batch_invariant": {
+   "cuda_lane": true,
+   "cuda_tile": true,
+   "triton": true
+  }
+ },
+ "gemm_residual": {
+  "rows": [
+   {
+    "dims": {
+     "L": 1,
+     "N": 2048,
+     "K": 2048
+    },
+    "ms": {
+     "cuda_1x1": 0.053247999399900436,
+     "cuda_2x2": 0.05427199974656105,
+     "triton_split": 0.06143999844789505,
+     "triton_fused": 0.053247999399900436
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 8,
+     "N": 2048,
+     "K": 2048
+    },
+    "ms": {
+     "cuda_1x1": 0.05222399905323982,
+     "cuda_2x2": 0.05427199974656105,
+     "triton_split": 0.060416001826524734,
+     "triton_fused": 0.05427199974656105
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 16,
+     "N": 2048,
+     "K": 2048
+    },
+    "ms": {
+     "cuda_1x1": 0.05222399905323982,
+     "cuda_2x2": 0.053247999399900436,
+     "triton_split": 0.06143999844789505,
+     "triton_fused": 0.053247999399900436
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 64,
+     "N": 2048,
+     "K": 2048
+    },
+    "ms": {
+     "cuda_1x1": 0.06143999844789505,
+     "cuda_2x2": 0.06143999844789505,
+     "triton_split": 0.09011200070381165,
+     "triton_fused": 0.06143999844789505
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 128,
+     "N": 2048,
+     "K": 2048
+    },
+    "ms": {
+     "cuda_1x1": 0.07884799689054489,
+     "cuda_2x2": 0.07526400312781334,
+     "triton_split": 0.13212799280881882,
+     "triton_fused": 0.1013759970664978
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 256,
+     "N": 2048,
+     "K": 2048
+    },
+    "ms": {
+     "cuda_1x1": 0.1372160017490387,
+     "cuda_2x2": 0.09728000313043594,
+     "triton_split": 0.20070399343967438,
+     "triton_fused": 0.158720001578331
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 1,
+     "N": 2048,
+     "K": 8192
+    },
+    "ms": {
+     "cuda_1x1": 0.18636800348758698,
+     "cuda_2x2": 0.18943999707698822,
+     "triton_split": 0.20070399343967438,
+     "triton_fused": 0.19148799777030945
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 8,
+     "N": 2048,
+     "K": 8192
+    },
+    "ms": {
+     "cuda_1x1": 0.18636800348758698,
+     "cuda_2x2": 0.18943999707698822,
+     "triton_split": 0.19968000054359436,
+     "triton_fused": 0.19046400487422943
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 16,
+     "N": 2048,
+     "K": 8192
+    },
+    "ms": {
+     "cuda_1x1": 0.18636800348758698,
+     "cuda_2x2": 0.18943999707698822,
+     "triton_split": 0.19968000054359436,
+     "triton_fused": 0.19148799777030945
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 64,
+     "N": 2048,
+     "K": 8192
+    },
+    "ms": {
+     "cuda_1x1": 0.20787200331687927,
+     "cuda_2x2": 0.20684799551963806,
+     "triton_split": 0.2314240038394928,
+     "triton_fused": 0.22220799326896667
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 128,
+     "N": 2048,
+     "K": 8192
+    },
+    "ms": {
+     "cuda_1x1": 0.2810879945755005,
+     "cuda_2x2": 0.23449599742889404,
+     "triton_split": 0.30822399258613586,
+     "triton_fused": 0.32972800731658936
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   },
+   {
+    "dims": {
+     "L": 256,
+     "N": 2048,
+     "K": 8192
+    },
+    "ms": {
+     "cuda_1x1": 0.5355520248413086,
+     "cuda_2x2": 0.32049599289894104,
+     "triton_split": 0.567296028137207,
+     "triton_fused": 0.5652480125427246
+    },
+    "bit_equal_to_cuda_1x1": {
+     "cuda_2x2": true,
+     "triton_split": true,
+     "triton_fused": true
+    }
+   }
+  ],
+  "batch_invariant": {
+   "cuda_1x1": true,
+   "cuda_2x2": true,
+   "triton_split": true,
+   "triton_fused": true
+  }
+ },
+ "verifier": {
+  "stride_rmsnorm": {
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "invariance": {
+    "configs": 5,
+    "mismatched": []
+   },
+   "failures": [],
+   "timing": {
+    "median_ms": 0.01945599913597107,
+    "eager_ms": 0.04608000069856644,
+    "compile_ms": 0.01228800043463707
+   }
+  },
+  "stride_gemm_residual": {
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "invariance": {
+    "configs": 5,
+    "mismatched": []
+   },
+   "failures": [],
+   "timing": {
+    "median_ms": 0.2314240038394928,
+    "eager_ms": 1.0751999616622925,
+    "compile_ms": 0.7761920094490051
+   }
+  }
+ }
+}

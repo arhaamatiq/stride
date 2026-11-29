@@ -1,0 +1,19 @@
+RmProfilingAdminOnly: 0
+CapEff:	00000000a80c05fb
+Version 2025.1.1.0 (build 35528883) (public-release)
+== default clock control
+
+==ERROR== An error was reported by the driver:
+==ERROR== Failed to lock GPU clock frequencies! Try locking the clocks externally (e.g. using 'nvidia-smi --lock-gpu-clocks=tdp,tdp') or profile without fixed frequencies (see '--clock-control').
+==ERROR== Failed to profile "touch(float *, int)" in process 136
+==PROF== Trying to shutdown target application
+==ERROR== The application returned an error code (9).
+== --clock-control none
+"1","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","gpu__time_duration.sum","ns","17280"
+"1","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","sm__warps_active.avg.pct_of_peak_sustained_active","%","86.39"
+"2","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","dram__bytes_read.sum","byte","4488192"
+"2","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","gpu__time_duration.sum","ns","17344"
+"2","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","sm__warps_active.avg.pct_of_peak_sustained_active","%","86.41"
+"3","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","dram__bytes_read.sum","byte","4482816"
+"3","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","gpu__time_duration.sum","ns","17312"
+"3","168","ncu_trivial","127.0.0.1","touch(float *, int)","1","7","(256, 1, 1)","(4096, 1, 1)","0","8.9","Command line profiler metrics","sm__warps_active.avg.pct_of_peak_sustained_active","%","86.65"

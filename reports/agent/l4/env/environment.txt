@@ -1,0 +1,8 @@
+name, driver_version, memory.total [MiB]
+NVIDIA L4, 620.70.06, 23034 MiB
+ NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5
+Cuda compilation tools, release 12.8, V12.8.93
+model name	: unknown
+python 3.12.15 torch 2.8.0+cu128 triton 3.4.0
+4.19.0-gvisor
+19

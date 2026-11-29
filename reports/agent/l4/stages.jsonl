@@ -1,0 +1,6 @@
+{"stage": "env", "commit": "a0c1bf2a76b894c82dde36bf3b7af4f092469115", "device": "L4", "finished_utc": "2026-11-29T12:18:47Z"}
+{"stage": "ncu_probe", "commit": "a0c1bf2a76b894c82dde36bf3b7af4f092469115", "device": "L4", "finished_utc": "2026-11-29T12:18:55Z"}
+{"stage": "sandbox_selftest", "commit": "a0c1bf2a76b894c82dde36bf3b7af4f092469115", "device": "L4", "finished_utc": "2026-11-29T12:19:06Z"}
+{"stage": "task_sanity", "commit": "a0c1bf2a76b894c82dde36bf3b7af4f092469115", "device": "L4", "finished_utc": "2026-11-29T12:19:51Z"}
+{"stage": "redteam", "commit": "a0c1bf2a76b894c82dde36bf3b7af4f092469115", "device": "L4", "finished_utc": "2026-11-29T12:21:53Z"}
+{"stage": "ab_stride_triton", "commit": "a0c1bf2a76b894c82dde36bf3b7af4f092469115", "device": "L4", "finished_utc": "2026-11-29T12:23:11Z"}
