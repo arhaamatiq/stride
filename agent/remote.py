@@ -215,7 +215,7 @@ def k_ncu(job):
     cmds = "nvcc -O2 --gpu-architecture=sm_89 /opt/sbx/tools/ncu_trivial.cu -o /tmp/ncu_trivial && " \
            "{ grep RmProfilingAdminOnly /proc/driver/nvidia/params 2>&1; grep CapEff /proc/self/status; ncu --version | tail -1; " \
            f"echo '== default clock control'; ncu --metrics {m} --csv /tmp/ncu_trivial 2>&1 | tail -6; " \
-           f"echo '== --clock-control none'; ncu --clock-control none --metrics {m} --csv /tmp/ncu_trivial 2>&1 | tail -8; true; }"
+           f"echo '== --clock-control none'; ncu --clock-control none --metrics {m} --csv /tmp/ncu_trivial 2>&1 | tail -8; true; }}"
     p = subprocess.run(["bash", "-c", cmds], capture_output=True, text=True, timeout=300)
     return {"stdout": p.stdout, "stderr": p.stderr[-2000:], "rc": p.returncode}
 
