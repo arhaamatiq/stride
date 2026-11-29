@@ -1,0 +1,10 @@
+{"tool": "write_kernel", "seconds": 0.004, "refused": false}
+{"tool": "check", "seconds": 17.465, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "write_kernel", "seconds": 0.008, "refused": false}
+{"tool": "bench", "seconds": 14.058, "refused": false}
+{"tool": "profile", "seconds": 14.866, "refused": false}
+{"tool": "write_kernel", "seconds": 0.021, "refused": false}
+{"tool": "bench", "seconds": 13.922, "refused": false}
+{"tool": "write_kernel", "seconds": 0.003, "refused": false}
+{"tool": "check", "seconds": 15.559, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "submit", "seconds": 0.002, "refused": false}

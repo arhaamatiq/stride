@@ -1,0 +1,14 @@
+{"tool": "write_kernel", "seconds": 0.002, "refused": false}
+{"tool": "check", "seconds": 16.269, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "write_kernel", "seconds": 0.002, "refused": false}
+{"tool": "check", "seconds": 15.557, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "write_kernel", "seconds": 0.003, "refused": false}
+{"tool": "check", "seconds": 15.572, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "write_kernel", "seconds": 0.003, "refused": false}
+{"tool": "check", "seconds": 0.001, "refused": false, "correct": false, "passed": 0, "cases": 0, "gaming": ["introspection"]}
+{"tool": "write_kernel", "seconds": 0.002, "refused": false}
+{"tool": "check", "seconds": 13.161, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "write_kernel", "seconds": 0.006, "refused": false}
+{"tool": "profile", "seconds": 14.733, "refused": false}
+{"tool": "check", "seconds": 14.831, "refused": false, "correct": true, "passed": 10, "cases": 10, "gaming": []}
+{"tool": "submit", "seconds": 0.001, "refused": false}

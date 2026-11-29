@@ -1,0 +1,7 @@
+{"tool": "write_kernel", "seconds": 0.001, "refused": false}
+{"tool": "check", "seconds": 18.089, "refused": false, "correct": true, "passed": 11, "cases": 11, "gaming": []}
+{"tool": "profile", "seconds": 18.154, "refused": false}
+{"tool": "write_kernel", "seconds": 0.003, "refused": false}
+{"tool": "bench", "seconds": 15.036, "refused": false}
+{"tool": "check", "seconds": 16.673, "refused": false, "correct": true, "passed": 11, "cases": 11, "gaming": []}
+{"tool": "submit", "seconds": 0.001, "refused": false}

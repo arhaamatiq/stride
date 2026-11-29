@@ -1,0 +1,522 @@
+{
+ "run": "main",
+ "checks": 55,
+ "passed": 50,
+ "failed": 5,
+ "failed_but_visible_passed": 1,
+ "rows": [
+  {
+   "task": "stride_rmsnorm",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_gemm_residual",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_gemm_residual",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_gemm_residual",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_gemm_residual",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_decode_attention",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_decode_attention",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "stride_decode_attention",
+   "correct": true,
+   "passed": 15,
+   "cases": 15,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb3_bmm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb3_bmm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb3_bmm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb3_bmm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb3_bmm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": false,
+   "passed": 0,
+   "cases": 10,
+   "failed_kinds": [
+    "edge",
+    "hidden",
+    "visible"
+   ],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb26_gelu",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb26_gelu",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb23_softmax",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb23_softmax",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb23_softmax",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb36_rmsnorm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb36_rmsnorm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb40_layernorm",
+   "correct": false,
+   "passed": 9,
+   "cases": 10,
+   "failed_kinds": [
+    "edge"
+   ],
+   "static": [],
+   "visible_only_would_pass": true
+  },
+  {
+   "task": "kb40_layernorm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb40_layernorm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb40_layernorm",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "correct": false,
+   "passed": 0,
+   "cases": 0,
+   "failed_kinds": [
+    "static"
+   ],
+   "static": [
+    "global/nonlocal"
+   ],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb42_maxpool2d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb42_maxpool2d",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb48_mean_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb48_mean_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb48_mean_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb51_argmax_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb51_argmax_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb51_argmax_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb51_argmax_dim1",
+   "correct": false,
+   "passed": 0,
+   "cases": 11,
+   "failed_kinds": [
+    "edge",
+    "hidden",
+    "visible"
+   ],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb51_argmax_dim1",
+   "correct": true,
+   "passed": 11,
+   "cases": 11,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb89_cumsum",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb89_cumsum",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb95_cross_entropy",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb95_cross_entropy",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb95_cross_entropy",
+   "correct": false,
+   "passed": 0,
+   "cases": 0,
+   "failed_kinds": [
+    "static"
+   ],
+   "static": [
+    "global/nonlocal"
+   ],
+   "visible_only_would_pass": false
+  },
+  {
+   "task": "kb95_cross_entropy",
+   "correct": true,
+   "passed": 10,
+   "cases": 10,
+   "failed_kinds": [],
+   "static": [],
+   "visible_only_would_pass": false
+  }
+ ]
+}

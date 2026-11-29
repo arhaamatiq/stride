@@ -27,6 +27,7 @@ cuBLAS is not called by the runtime path. Every GEMM is an original kernel. The 
 | [KernelBench](https://github.com/ScalingIntelligence/KernelBench), commit `423217d` | 30 level 1 problems, restated in `agent/tasks.py` as functions of their inputs with smaller sizes; no code copied | MIT |
 | [Triton](https://github.com/triton-lang/triton) | kernel language for the agent and for the ports of stride's kernels | MIT |
 | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) | tool server and client | MIT |
+| [Modal client](https://github.com/modal-labs/modal-client) | GPU sandboxes for the agent's tool calls | Apache-2.0 |
 
 ## Model
 

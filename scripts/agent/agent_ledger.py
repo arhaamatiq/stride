@@ -154,7 +154,7 @@ def _add_runs(L, root):
         if not os.path.exists(path) or run.startswith("mock") or run.startswith("smoke"):
             continue
         rows = [json.loads(x) for x in open(path)]
-        stage = f"agent/run_{run}"
+        stage = f"agent-l4/run_{run}" if f"agent-l4/run_{run}" in L.stages else f"agent/run_{run}"
         a = f"reports/agent/runs/{run}/results.jsonl"
         for abl in sorted({r["ablation"] for r in rows}):
             rs = [r for r in rows if r["ablation"] == abl]
@@ -188,6 +188,14 @@ def _add_runs(L, root):
                     L.add(stage, f"{q}.speedup_eager", r["speedup_eager"], "x", "KB", "eager median / kernel median", cmd, a)
                 if r["correct"] and r.get("speedup_compile"):
                     L.add(stage, f"{q}.speedup_compile", r["speedup_compile"], "x", "KB", "torch.compile median / kernel median", cmd, a)
+        ck = os.path.join(base, run, "checks_during_episodes.json")
+        if os.path.exists(ck):
+            c = json.load(open(ck))
+            ac = f"reports/agent/runs/{run}/checks_during_episodes.json"
+            L.add(stage, f"agent.run.{run}.checks.total", c["checks"], "checks", "KB", "check calls the model made during episodes", "scripts/agent/episode_checks.py", ac)
+            L.add(stage, f"agent.run.{run}.checks.failed", c["failed"], "checks", "KB", "checks that rejected the kernel at the time", "scripts/agent/episode_checks.py", ac)
+            L.add(stage, f"agent.run.{run}.checks.failed_but_visible_passed", c["failed_but_visible_passed"], "checks", "KB",
+                  "rejected checks whose visible case passed: a visible-shapes-only verifier would have accepted that kernel", "scripts/agent/episode_checks.py", ac)
         rg = os.path.join(base, run, "regrade_visible.json")
         if os.path.exists(rg):
             g = json.load(open(rg))

@@ -2,3 +2,8 @@
 mcp==2.3.0
 scikit-learn
 psutil
+
+# machine that runs the MCP server and plans cases, when GPU jobs go to sandboxes (agent/modal_exec.py)
+modal==1.6.4
+torch==2.8.0
+numpy

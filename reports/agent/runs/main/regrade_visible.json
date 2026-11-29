@@ -1,0 +1,99 @@
+{
+ "run": "main",
+ "rows": [
+  {
+   "task": "stride_rmsnorm",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "stride_gemm_residual",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "stride_decode_attention",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb3_bmm",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb16_matmul_transposed_a",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb26_gelu",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb23_softmax",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb36_rmsnorm",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb40_layernorm",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb41_maxpool1d",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb42_maxpool2d",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb48_mean_dim1",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb51_argmax_dim1",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb89_cumsum",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  },
+  {
+   "task": "kb95_cross_entropy",
+   "full_correct": true,
+   "visible_only_correct": true,
+   "false_pass": false
+  }
+ ],
+ "false_passes": 0,
+ "visible_only_passes": 15,
+ "full_passes": 15,
+ "graded_utc": "2026-11-29T14:01:57Z"
+}
