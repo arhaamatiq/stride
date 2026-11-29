@@ -1,0 +1,4 @@
+# GPU host, alongside the image's torch 2.8.0+cu128 and triton 3.4.0
+mcp==2.3.0
+scikit-learn
+psutil
