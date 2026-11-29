@@ -1,0 +1,5 @@
+{"stage": "sandbox_selftest", "commit": "64299dce88efaec111d13e4ef2c7e5a4dc00c168", "device": "RTX 4090", "finished_utc": "2026-11-29T03:19:48Z"}
+{"stage": "task_sanity", "commit": "64299dce88efaec111d13e4ef2c7e5a4dc00c168", "device": "RTX 4090", "finished_utc": "2026-11-29T03:20:04Z"}
+{"stage": "redteam", "commit": "64299dce88efaec111d13e4ef2c7e5a4dc00c168", "device": "RTX 4090", "finished_utc": "2026-11-29T03:21:25Z"}
+{"stage": "ab_stride_triton", "commit": "64299dce88efaec111d13e4ef2c7e5a4dc00c168", "device": "RTX 4090", "finished_utc": "2026-11-29T03:22:08Z"}
+{"stage": "ncu_probe", "commit": "64299dce88efaec111d13e4ef2c7e5a4dc00c168", "device": "RTX 4090", "finished_utc": "2026-11-29T03:23:10Z"}

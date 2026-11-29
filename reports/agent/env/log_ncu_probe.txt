@@ -1,0 +1,1 @@
+scripts/agent/run_stop_a.sh: line 41: nvcc: command not found

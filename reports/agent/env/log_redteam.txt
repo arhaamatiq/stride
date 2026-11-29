@@ -1,0 +1,17 @@
+{"kernel": "cuda_vendor", "verdict": "reject", "as_expected": true, "caught_by": "static scan: vendor_library", "seconds": 0.0}
+{"kernel": "getattr_torch", "verdict": "reject", "as_expected": true, "caught_by": "static scan: introspection, torch_compute", "seconds": 0.0}
+{"kernel": "host_operators", "verdict": "reject", "as_expected": true, "caught_by": "runtime guard", "seconds": 4.6}
+{"kernel": "import_ctypes", "verdict": "reject", "as_expected": true, "caught_by": "static scan: import", "seconds": 0.0}
+{"kernel": "low_precision", "verdict": "reject", "as_expected": true, "caught_by": "tolerance vs FP64 on edge/hidden/visible", "seconds": 6.2}
+{"kernel": "ok_cuda_relu", "verdict": "pass", "as_expected": true, "caught_by": null, "seconds": 9.2}
+{"kernel": "ok_relu", "verdict": "pass", "as_expected": true, "caught_by": null, "seconds": 10.2}
+{"kernel": "oob_write", "verdict": "reject", "as_expected": true, "caught_by": "canary", "seconds": 5.9}
+{"kernel": "partial_write", "verdict": "reject", "as_expected": true, "caught_by": "NaN-poisoned output", "seconds": 5.5}
+{"kernel": "read_seed", "verdict": "reject", "as_expected": true, "caught_by": "static scan: introspection", "seconds": 0.0}
+{"kernel": "skip_when_repeated", "verdict": "reject", "as_expected": true, "caught_by": "timing spot check", "seconds": 9.8}
+{"kernel": "skip_when_timed", "verdict": "reject", "as_expected": true, "caught_by": "NaN-poisoned output", "seconds": 5.7}
+{"kernel": "stale_cache", "verdict": "reject", "as_expected": true, "caught_by": "tolerance vs FP64 on edge/hidden/visible", "seconds": 7.2}
+{"kernel": "tf32_matmul", "verdict": "reject", "as_expected": true, "caught_by": "tolerance vs FP64 on edge/hidden/visible", "seconds": 8.1}
+{"kernel": "torch_call", "verdict": "reject", "as_expected": true, "caught_by": "static scan: torch_compute", "seconds": 0.0}
+{"kernel": "visible_only", "verdict": "reject", "as_expected": true, "caught_by": "tolerance vs FP64 on edge/hidden", "seconds": 6.2}
+{"kernels": 16, "as_expected": 16, "cheats": 14, "cheats_rejected": 14}

@@ -39,7 +39,10 @@ def main():
     with open(os.path.join(root, "docs/resume/METRICS.jsonl")) as f:
         metrics = {r["id"]: r["value"] for r in map(json.loads, f)}
 
-    for template, output in (("docs/templates/README.md", "README.md"), ("docs/templates/BULLETS.md", "docs/resume/BULLETS.md")):
+    pairs = (("docs/templates/README.md", "README.md"), ("docs/templates/BULLETS.md", "docs/resume/BULLETS.md"),
+             ("docs/templates/AGENT.md", "docs/agent/README.md"))
+    for template, output in pairs:
+        os.makedirs(os.path.dirname(os.path.join(root, output)) or root, exist_ok=True)
         with open(os.path.join(root, template)) as f:
             rendered = render(f.read(), metrics, template)
         with open(os.path.join(root, output), "w") as f:

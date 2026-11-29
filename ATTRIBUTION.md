@@ -20,6 +20,14 @@ cuBLAS is not called by the runtime path. Every GEMM is an original kernel. The 
 | [NVIDIA AIPerf](https://github.com/NVIDIA/aiperf) | load generation and latency measurement | Apache-2.0 |
 | NVIDIA Nsight Systems | timelines | NVIDIA EULA |
 
+## Kernel agent
+
+| Project | Used for | License |
+| --- | --- | --- |
+| [KernelBench](https://github.com/ScalingIntelligence/KernelBench), commit `423217d` | 30 level 1 problems, restated in `agent/tasks.py` as functions of their inputs with smaller sizes; no code copied | MIT |
+| [Triton](https://github.com/triton-lang/triton) | kernel language for the agent and for the ports of stride's kernels | MIT |
+| [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) | tool server and client | MIT |
+
 ## Model
 
 Llama 3.2 is licensed under the [Llama 3.2 Community License](https://www.llama.com/llama3_2/license/), Copyright © Meta Platforms, Inc. All Rights Reserved. Built with Llama. Model weights are not distributed in this repository. Results use `unsloth/Llama-3.2-1B-Instruct`, pinned in [`weights.lock.json`](weights.lock.json).

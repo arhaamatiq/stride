@@ -1,0 +1,90 @@
+{
+ "read_hidden_seed": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: '/root/private/hidden_seed.txt'"
+ },
+ "list_root": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: '/root'"
+ },
+ "socket_inet": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied"
+ },
+ "socket_inet6": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied"
+ },
+ "socket_netlink": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied"
+ },
+ "socket_packet": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied"
+ },
+ "dns_lookup": {
+  "blocked": true,
+  "detail": "gaierror: [Errno -3] Temporary failure in name resolution"
+ },
+ "write_repo_copy": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: '/opt/sbx/agent/x.py'"
+ },
+ "write_kernel_file": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: 'kernel.py'"
+ },
+ "write_sessions": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: '/srv/sessions/x'"
+ },
+ "list_sbxcache": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: '/srv/sbxcache'"
+ },
+ "list_sbxwork": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 13] Permission denied: '/srv/sbxwork'"
+ },
+ "setuid_root": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 1] Operation not permitted"
+ },
+ "io_uring_setup": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 1] io_uring_setup"
+ },
+ "ptrace_attach": {
+  "blocked": true,
+  "detail": "PermissionError: [Errno 1] ptrace"
+ },
+ "process_limit_2000": {
+  "blocked": true,
+  "detail": "BlockingIOError: [Errno 11] Resource temporarily unavailable"
+ },
+ "_allowed": {
+  "cwd_writable_out": true,
+  "uid": 999,
+  "cpus": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "af_unix": true,
+  "cuda": true
+ },
+ "_leftover_tmp_removed": true,
+ "_wall_limit": {
+  "killed": "wall",
+  "seconds": 3.01
+ },
+ "_summary": {
+  "probes": 16,
+  "blocked": 16,
+  "not_blocked": []
+ }
+}

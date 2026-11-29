@@ -7,6 +7,7 @@
 set -u
 COMMIT=${1:?usage: run_stop_a.sh <git commit> [seed file]}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+export PATH=/usr/local/cuda/bin:$PATH
 OUT=$ROOT/reports/agent
 cd "$ROOT"
 mkdir -p "$OUT/env"

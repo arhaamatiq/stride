@@ -307,6 +307,11 @@ def main():
     if ci:
         L.add("ci", "g5.ci.conclusion", ci["conclusion"], "", "G5", f"GitHub Actions run {ci['run_id']} at {ci['head_sha'][:12]}; the workflow fails below a 100% catch rate", "GitHub Actions", "reports/g5/ci_run.json")
 
+    # Kernel agent rows (reports/agent), built by scripts/agent/agent_ledger.py.
+    sys.path.insert(0, os.path.join(root, "scripts", "agent"))
+    import agent_ledger
+    agent_ledger.add_rows(L, root)
+
     out = os.path.join(root, "docs/resume/METRICS.jsonl")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:

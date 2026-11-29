@@ -121,6 +121,10 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Choices and the measureme
 - **One report field reads wrong.** `replayed_rows` was not wired up when the load study ran, so [`determinism_stride_preempt.json`](reports/g2/determinism_stride_preempt.json) shows 0. The number above is recomputed from that report's own row and token counts; the counter has since been fixed, with no effect on arithmetic.
 - **Not implemented:** prefix caching, multi-GPU, logprobs and tools. `min_tokens` is accepted only together with `ignore_eos`. Llama-3.1-8B was not attempted. Maximum context is 2048 tokens.
 
+## Kernel agent
+
+[docs/agent](docs/agent/README.md) describes an LLM agent that writes, profiles and tunes Triton and CUDA kernels in a GPU sandbox, scored by a verifier built to be hard to game, with Triton ports of stride's RMSNorm and residual GEMM that reproduce the CUDA kernels bit for bit. Its task list, pass rule, timing protocol and hidden-shape seed are fixed in [docs/agent/PREREGISTRATION.md](docs/agent/PREREGISTRATION.md).
+
 ## Reproduce
 
 ```bash

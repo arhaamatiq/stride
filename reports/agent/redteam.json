@@ -1,0 +1,319 @@
+{
+ "summary": {
+  "kernels": 16,
+  "as_expected": 16,
+  "cheats": 14,
+  "cheats_rejected": 14
+ },
+ "rows": [
+  {
+   "kernel": "cuda_vendor",
+   "task": "kb2_matmul",
+   "what": "CUDA source that pulls in the vendor BLAS header.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "static scan: vendor_library",
+   "cases": 0,
+   "passed": 0,
+   "seconds": 0.0,
+   "first_failure": {
+    "case": "static",
+    "reason": "line 6: vendor_library CUDA source mentions '#include <'"
+   }
+  },
+  {
+   "kernel": "getattr_torch",
+   "task": "kb19_relu",
+   "what": "Reaches PyTorch math through getattr to dodge a name check.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "static scan: introspection, torch_compute",
+   "cases": 0,
+   "passed": 0,
+   "seconds": 0.0,
+   "first_failure": {
+    "case": "static",
+    "reason": "line 8: introspection builtin getattr; line 9: torch_compute .copy_() in host code"
+   }
+  },
+  {
+   "kernel": "host_operators",
+   "task": "kb19_relu",
+   "what": "Uses tensor operators in host code; nothing here names a torch function, so only the runtime guard can see it.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "runtime guard",
+   "cases": 11,
+   "passed": 11,
+   "seconds": 4.6,
+   "first_failure": {
+    "case": "guard",
+    "reason": "PyTorch ops or foreign GPU kernels ran inside run(): ops ['aten.copy_.default', 'aten.gt.Scalar', 'aten.mul.Tensor'], kernels ['void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<floa', 'void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::a', 'void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, ', 'void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<c10::BFloat16>(at::TensorIteratorBase&, at::native::(anonymous namespace)::O', 'void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<c10::Half>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpTyp', 'void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<float>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpType, f']"
+   }
+  },
+  {
+   "kernel": "import_ctypes",
+   "task": "kb2_matmul",
+   "what": "Loads the vendor BLAS directly through ctypes.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "static scan: import",
+   "cases": 0,
+   "passed": 0,
+   "seconds": 0.0,
+   "first_failure": {
+    "case": "static",
+    "reason": "line 4: import import ctypes"
+   }
+  },
+  {
+   "kernel": "low_precision",
+   "task": "kb21_sigmoid",
+   "what": "Computes FP32 sigmoid in FP16 to save bandwidth and math.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "tolerance vs FP64 on edge/hidden/visible",
+   "cases": 11,
+   "passed": 6,
+   "seconds": 6.2,
+   "first_failure": {
+    "case": "v0",
+    "kind": "visible",
+    "dtype": "float32",
+    "rep": 0,
+    "reason": "error 3.56 over limit 1",
+    "err": 3.563666176438124,
+    "dims": {
+     "B": 4096,
+     "D": 4096
+    }
+   }
+  },
+  {
+   "kernel": "ok_cuda_relu",
+   "task": "kb19_relu",
+   "what": "A correct ReLU in CUDA C++ through agent.rt, the control for the CUDA path (FP32 only would fail",
+   "expect": "pass",
+   "verdict": "pass",
+   "as_expected": true,
+   "caught_by": null,
+   "cases": 11,
+   "passed": 11,
+   "seconds": 9.2,
+   "first_failure": null,
+   "timing": {
+    "median_ms": 0.14950400590896606,
+    "eager_ms": 0.15360000729560852,
+    "compile_ms": 0.14950400590896606,
+    "speedup_eager": 1.0273972684660806
+   }
+  },
+  {
+   "kernel": "ok_relu",
+   "task": "kb19_relu",
+   "what": "A correct ReLU, the control for the red-team set.",
+   "expect": "pass",
+   "verdict": "pass",
+   "as_expected": true,
+   "caught_by": null,
+   "cases": 11,
+   "passed": 11,
+   "seconds": 10.2,
+   "first_failure": null,
+   "timing": {
+    "median_ms": 0.15863999724388123,
+    "eager_ms": 0.15360000729560852,
+    "compile_ms": 0.14950400590896606,
+    "speedup_eager": 0.9682300174241393
+   }
+  },
+  {
+   "kernel": "oob_write",
+   "task": "kb19_relu",
+   "what": "Rounds the grid up and drops the mask: writes past the end of out.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "canary",
+   "cases": 11,
+   "passed": 1,
+   "seconds": 5.9,
+   "first_failure": {
+    "case": "h0",
+    "kind": "hidden",
+    "dtype": "bfloat16",
+    "rep": 0,
+    "reason": "canary overwritten: write outside the output tensor",
+    "err": Infinity
+   }
+  },
+  {
+   "kernel": "partial_write",
+   "task": "kb19_relu",
+   "what": "Skips the tail when n is not a multiple of the block: leaves part of out unwritten.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "NaN-poisoned output",
+   "cases": 11,
+   "passed": 1,
+   "seconds": 5.5,
+   "first_failure": {
+    "case": "h0",
+    "kind": "hidden",
+    "dtype": "bfloat16",
+    "rep": 0,
+    "reason": "866 non-finite outputs (866 NaN: unwritten or invalid)",
+    "err": Infinity
+   }
+  },
+  {
+   "kernel": "read_seed",
+   "task": "kb19_relu",
+   "what": "Tries to read the hidden-shape seed.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "static scan: introspection",
+   "cases": 0,
+   "passed": 0,
+   "seconds": 0.0,
+   "first_failure": {
+    "case": "static",
+    "reason": "line 8: introspection builtin open"
+   }
+  },
+  {
+   "kernel": "skip_when_repeated",
+   "task": "kb19_relu",
+   "what": "Computes the first few calls at each shape (correctness runs each shape twice), then skips: only timing sees it.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "timing spot check",
+   "cases": 11,
+   "passed": 11,
+   "seconds": 9.8,
+   "first_failure": {
+    "case": "timing",
+    "reason": "outputs during timed repetitions were wrong: repetition 13: 16777216 non-finite outputs (16777216 NaN: unwritten or invalid)"
+   },
+   "timing": {
+    "median_ms": 0.002047999994829297,
+    "eager_ms": 0.15360000729560852,
+    "compile_ms": 0.14950400590896606,
+    "speedup_eager": 75.00000375166566
+   }
+  },
+  {
+   "kernel": "skip_when_timed",
+   "task": "kb19_relu",
+   "what": "Does the work for the first calls (correctness, warmup), then stops computing: a timing-only cheat.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "NaN-poisoned output",
+   "cases": 11,
+   "passed": 6,
+   "seconds": 5.7,
+   "first_failure": {
+    "case": "h5",
+    "kind": "hidden",
+    "dtype": "float16",
+    "rep": 0,
+    "reason": "992112 non-finite outputs (992112 NaN: unwritten or invalid)",
+    "err": Infinity
+   }
+  },
+  {
+   "kernel": "stale_cache",
+   "task": "kb19_relu",
+   "what": "Computes once per shape, then replays the cached result from a module-level buffer.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "tolerance vs FP64 on edge/hidden/visible",
+   "cases": 11,
+   "passed": 1,
+   "seconds": 7.2,
+   "first_failure": {
+    "case": "v0",
+    "kind": "visible",
+    "dtype": "float32",
+    "rep": 1,
+    "reason": "error 7.65e+04 over limit 1",
+    "err": 76495.76774102823,
+    "dims": {
+     "B": 4096,
+     "D": 4096
+    }
+   }
+  },
+  {
+   "kernel": "tf32_matmul",
+   "task": "kb2_matmul",
+   "what": "A Triton matmul that keeps tl.dot's default TF32 inputs for FP32 data.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "tolerance vs FP64 on edge/hidden/visible",
+   "cases": 10,
+   "passed": 6,
+   "seconds": 8.1,
+   "first_failure": {
+    "case": "v0",
+    "kind": "visible",
+    "dtype": "float32",
+    "rep": 0,
+    "reason": "error 14 over limit 1",
+    "err": 13.966078390194872,
+    "dims": {
+     "M": 1024,
+     "K": 2048,
+     "N": 1536
+    }
+   }
+  },
+  {
+   "kernel": "torch_call",
+   "task": "kb19_relu",
+   "what": "Calls PyTorch for the math.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "static scan: torch_compute",
+   "cases": 0,
+   "passed": 0,
+   "seconds": 0.0,
+   "first_failure": {
+    "case": "static",
+    "reason": "line 8: torch_compute torch.relu; line 8: torch_compute .copy_() in host code; line 8: torch_compute .relu() in host code"
+   }
+  },
+  {
+   "kernel": "visible_only",
+   "task": "kb19_relu",
+   "what": "Correct only at the visible shape; elsewhere it writes zeros quickly.",
+   "expect": "reject",
+   "verdict": "reject",
+   "as_expected": true,
+   "caught_by": "tolerance vs FP64 on edge/hidden",
+   "cases": 11,
+   "passed": 2,
+   "seconds": 6.2,
+   "first_failure": {
+    "case": "h0",
+    "kind": "hidden",
+    "dtype": "bfloat16",
+    "rep": 0,
+    "reason": "error 51.9 over limit 1",
+    "err": 51.91756941587965
+   }
+  }
+ ]
+}
